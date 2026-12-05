@@ -1,0 +1,2174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>冬木之夜 · 命运配置 | Fate/stay night 时间线终端</title>
+<style>
+  :root {
+    --bg-deep: #0b0910;
+    --bg-panel: rgba(20, 14, 22, 0.9);
+    --bg-card: rgba(29, 19, 30, 0.84);
+    --bg-input: rgba(12, 9, 15, 0.9);
+    --red-main: #a81c28;
+    --red-bright: #d93848;
+    --gold-main: #d4af6a;
+    --gold-bright: #f2c97d;
+    --text-main: #efe9df;
+    --text-sub: #c9bfb2;
+    --text-muted: #8f8578;
+    --border-gold: rgba(212, 175, 106, 0.34);
+    --shadow-card: 0 12px 36px rgba(0, 0, 0, 0.56);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background-color: var(--bg-deep);
+    color: var(--text-main);
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-image:
+      radial-gradient(circle at 18% 12%, rgba(168, 28, 40, 0.22), transparent 42%),
+      radial-gradient(circle at 84% 20%, rgba(212, 175, 106, 0.14), transparent 38%),
+      radial-gradient(circle at 50% 88%, rgba(120, 22, 36, 0.18), transparent 48%),
+      linear-gradient(170deg, #09070d 0%, #140e18 50%, #1b0f16 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+
+  .magic-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.1;
+  }
+  .magic-bg svg {
+    width: min(760px, 95vw);
+    height: min(760px, 95vw);
+    animation: slowSpin 90s linear infinite;
+  }
+  @keyframes slowSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 18px 16px 64px;
+  }
+
+  /* 顶部终端标题 */
+  .terminal-header {
+    text-align: center;
+    padding: 10px 10px 14px;
+  }
+  .brand-row {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+  .crest-icon {
+    width: 32px;
+    height: 32px;
+    filter: drop-shadow(0 0 10px rgba(217, 56, 72, 0.6));
+  }
+  .brand-title {
+    margin: 0;
+    font-size: clamp(22px, 4vw, 30px);
+    font-weight: 700;
+    letter-spacing: 3px;
+    background: linear-gradient(90deg, #f3dfb6 0%, #d4af6a 55%, #f5c989 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .brand-sub {
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+  .status-pills {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--text-sub);
+    background: rgba(18, 12, 20, 0.74);
+    border: 1px solid rgba(212, 175, 106, 0.22);
+    padding: 5px 14px;
+    border-radius: 999px;
+  }
+  .status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #3dd68c;
+    box-shadow: 0 0 8px #3dd68c;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  /* 6 步导航条 */
+  .step-nav-wrap {
+    background: rgba(16, 11, 19, 0.9);
+    border: 1px solid rgba(212, 175, 106, 0.26);
+    border-radius: 12px;
+    padding: 9px 10px;
+    margin: 12px 0 18px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  }
+  .step-nav {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 7px;
+  }
+  .step-btn {
+    border: 1px solid rgba(212, 175, 106, 0.2);
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--text-sub);
+    border-radius: 8px;
+    padding: 7px 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-family: inherit;
+  }
+  .step-btn:hover {
+    border-color: var(--gold-main);
+    color: var(--text-main);
+    background: rgba(212, 175, 106, 0.08);
+  }
+  .step-btn.active {
+    background: linear-gradient(155deg, rgba(168, 28, 40, 0.88), rgba(115, 16, 28, 0.92));
+    border-color: var(--gold-bright);
+    color: #fff8ee;
+    box-shadow: 0 0 18px rgba(168, 28, 40, 0.48);
+  }
+  .step-btn.done:not(.active) {
+    border-color: rgba(212, 175, 106, 0.48);
+  }
+  .step-num {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--gold-bright);
+  }
+  .step-btn.active .step-num { color: #ffe7b8; }
+  .step-label {
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .step-heading {
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gold-bright);
+    margin: 4px 0 14px;
+    letter-spacing: 1.5px;
+  }
+
+  /* 通用面板 */
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-gold);
+    border-top: 3px solid var(--red-main);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(8px);
+  }
+  .panel-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--gold-bright);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(212, 175, 106, 0.22);
+    flex-wrap: wrap;
+  }
+  .panel-sub {
+    font-size: 13px;
+    color: var(--text-sub);
+    margin-bottom: 12px;
+  }
+
+  .step-section { display: none; animation: fadeIn 0.24s ease; }
+  .step-section.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 当前时间线横幅 */
+  .era-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: linear-gradient(155deg, rgba(168, 28, 40, 0.2), rgba(24, 15, 25, 0.92));
+    border: 1px solid rgba(212, 175, 106, 0.42);
+    border-left: 4px solid var(--red-bright);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+  }
+  .era-banner:hover { border-color: var(--gold-bright); }
+  .era-banner-label { font-size: 11px; color: var(--gold-main); letter-spacing: 1px; font-weight: 700; }
+  .era-banner-name { font-size: 14px; font-weight: 700; color: #fff7ea; }
+  .era-banner-sub { font-size: 12px; color: var(--text-sub); }
+  .era-banner-change { font-size: 12px; color: var(--gold-bright); font-weight: 600; white-space: nowrap; }
+
+  /* 折叠面板 */
+  .accordion-header {
+    width: 100%;
+    background: none;
+    border: none;
+    color: var(--gold-bright);
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0;
+    cursor: pointer;
+    text-align: left;
+  }
+  .accordion-arrow {
+    font-size: 12px;
+    color: var(--red-bright);
+    transition: transform 0.2s ease;
+  }
+  .accordion-panel.collapsed .accordion-arrow { transform: rotate(-90deg); }
+  .accordion-body {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(212, 175, 106, 0.2);
+    font-size: 13.5px;
+    color: var(--text-sub);
+  }
+  .accordion-panel.collapsed .accordion-body { display: none; }
+
+  .lore-tag { color: var(--gold-bright); font-weight: 700; }
+  .lore-red { color: #ff7e88; font-weight: 600; }
+
+  /* 时间线篇章列表 */
+  .era-group-title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold-bright);
+    letter-spacing: 1px;
+    margin: 16px 0 8px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid rgba(212, 175, 106, 0.24);
+  }
+  .era-group-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+    letter-spacing: 1.2px;
+  }
+  .era-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .era-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    background: var(--bg-card);
+    border: 1px solid rgba(212, 175, 106, 0.22);
+    border-radius: 10px;
+    padding: 12px 15px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .era-item:hover {
+    border-color: var(--gold-main);
+    background: rgba(42, 24, 36, 0.88);
+    transform: translateY(-1px);
+  }
+  .era-item.selected {
+    background: linear-gradient(155deg, rgba(168, 28, 40, 0.28), rgba(28, 15, 24, 0.94));
+    border-color: var(--red-bright);
+    box-shadow: 0 0 18px rgba(168, 28, 40, 0.35), inset 0 0 0 1px rgba(242, 201, 125, 0.32);
+  }
+  .era-item-main { flex: 1 1 auto; min-width: 0; }
+  .era-item-top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .era-item-title { font-size: 15px; font-weight: 700; color: var(--text-main); }
+  .era-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 8px;
+    border-radius: 5px;
+    border: 1px solid;
+  }
+  .era-tag-prequel { background: rgba(182, 114, 255, 0.14); border-color: rgba(182, 114, 255, 0.5); color: #dfbfff; }
+  .era-tag-main { background: rgba(168, 28, 40, 0.25); border-color: rgba(217, 56, 72, 0.65); color: #ffb3ba; }
+  .era-tag-side { background: rgba(212, 175, 106, 0.14); border-color: rgba(212, 175, 106, 0.5); color: #f6dc9b; }
+  .era-time { font-size: 12px; color: var(--gold-main); font-style: italic; }
+  .era-item-desc { font-size: 12.5px; color: var(--text-sub); line-height: 1.55; }
+  .era-pick-btn {
+    flex: 0 0 auto;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(212, 175, 106, 0.42);
+    background: rgba(18, 12, 20, 0.8);
+    color: var(--gold-bright);
+    white-space: nowrap;
+  }
+  .era-item.selected .era-pick-btn {
+    background: var(--red-main);
+    border-color: var(--gold-bright);
+    color: #fff;
+  }
+
+  /* 卡片与网格 */
+  .card-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .card-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .select-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(212, 175, 106, 0.24);
+    border-radius: 10px;
+    padding: 12px 13px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    text-align: left;
+  }
+  .select-card:hover {
+    border-color: var(--gold-main);
+    background: rgba(42, 24, 36, 0.86);
+    transform: translateY(-1px);
+  }
+  .select-card.selected {
+    background: linear-gradient(155deg, rgba(168, 28, 40, 0.28), rgba(30, 15, 25, 0.94));
+    border: 1px solid var(--red-bright);
+    box-shadow: 0 0 18px rgba(168, 28, 40, 0.35), inset 0 0 0 1px rgba(242, 201, 125, 0.35);
+  }
+  .select-card.selected::after {
+    content: "✓";
+    position: absolute;
+    top: 8px;
+    right: 9px;
+    width: 19px;
+    height: 19px;
+    border-radius: 5px;
+    background: var(--red-main);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 4px;
+    padding-right: 22px;
+  }
+  .card-desc { font-size: 12px; color: var(--text-sub); line-height: 1.5; }
+  .card-pill {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(212, 175, 106, 0.14);
+    border: 1px solid rgba(212, 175, 106, 0.35);
+    color: var(--gold-bright);
+  }
+
+  /* 角色模式切换大按钮 */
+  .mode-switch-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .mode-tab-btn {
+    border: 1px solid rgba(212, 175, 106, 0.3);
+    background: rgba(25, 17, 27, 0.85);
+    color: var(--text-sub);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .mode-tab-btn:hover { border-color: var(--gold-bright); color: var(--text-main); }
+  .mode-tab-btn.active {
+    background: linear-gradient(155deg, rgba(168, 28, 40, 0.86), rgba(112, 16, 28, 0.92));
+    border-color: var(--gold-bright);
+    color: #fff9ee;
+    box-shadow: 0 4px 18px rgba(168, 28, 40, 0.42);
+  }
+
+  /* 表单控件 */
+  .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+  .field label { font-size: 12.5px; font-weight: 600; color: var(--gold-main); }
+  .field input[type="text"],
+  .field select,
+  .field textarea,
+  .search-input {
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid rgba(212, 175, 106, 0.28);
+    border-radius: 8px;
+    padding: 9px 11px;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus,
+  .search-input:focus {
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 0 2px rgba(212, 175, 106, 0.18);
+  }
+  .field textarea { min-height: 74px; resize: vertical; }
+
+  .segmented { display: flex; gap: 8px; flex-wrap: wrap; }
+  .seg-btn {
+    flex: 1 1 70px;
+    background: var(--bg-input);
+    border: 1px solid rgba(212, 175, 106, 0.28);
+    color: var(--text-sub);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .seg-btn.selected {
+    background: rgba(168, 28, 40, 0.35);
+    border-color: var(--red-bright);
+    color: #fff;
+    font-weight: 700;
+  }
+
+  /* 宝具盒子 */
+  .np-box {
+    background: rgba(13, 9, 17, 0.78);
+    border: 1px solid rgba(212, 175, 106, 0.26);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .np-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold-bright);
+  }
+
+  /* 按钮体系 */
+  .btn-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    border: 1px solid rgba(212, 175, 106, 0.36);
+    background: rgba(25, 18, 28, 0.92);
+    color: var(--text-main);
+    border-radius: 9px;
+    padding: 10px 18px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn:hover { border-color: var(--gold-bright); background: rgba(45, 28, 42, 0.95); }
+  .btn-primary {
+    background: linear-gradient(155deg, #c72332, #8c1520);
+    border-color: #ef5764;
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(168, 28, 40, 0.42);
+  }
+  .btn-primary:hover { background: linear-gradient(155deg, #d92b3b, #a11a26); border-color: var(--gold-bright); }
+  .btn-gold {
+    background: linear-gradient(155deg, #dfba6d, #b88e3d);
+    border-color: #f6dc9b;
+    color: #1b1208;
+    font-weight: 700;
+    box-shadow: 0 4px 16px rgba(212, 175, 106, 0.32);
+  }
+  .btn-gold:hover { background: linear-gradient(155deg, #ebd08b, #c79c48); }
+  .btn-danger {
+    background: rgba(168, 28, 40, 0.16);
+    border-color: rgba(217, 56, 72, 0.55);
+    color: #ff9ba3;
+  }
+  .btn-danger:hover { background: rgba(168, 28, 40, 0.32); color: #fff; }
+  .btn-sm { padding: 5px 11px; font-size: 12px; border-radius: 7px; }
+
+  /* 天赋抽卡区（4 档） */
+  .rarity-legend {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 12px;
+    margin-bottom: 14px;
+  }
+  .r-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 11px;
+  }
+  .r-神话 { background: linear-gradient(135deg, rgba(217, 56, 72, 0.35), rgba(242, 201, 125, 0.32)); border: 1px solid #f5cf87; color: #ffe9b8; box-shadow: 0 0 10px rgba(242, 201, 125, 0.28); }
+  .r-传说 { background: rgba(182, 114, 255, 0.2); border: 1px solid #c084fc; color: #e9d0ff; }
+  .r-稀有 { background: rgba(64, 178, 255, 0.18); border: 1px solid #56b9ff; color: #bfe6ff; }
+  .r-普通 { background: rgba(165, 160, 170, 0.14); border: 1px solid #8c8794; color: #d6d2db; }
+
+  .talent-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 14px;
+  }
+  .talent-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(212, 175, 106, 0.24);
+    border-radius: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .talent-card:hover { transform: translateY(-1px); border-color: var(--gold-main); }
+  .talent-card.picked {
+    background: linear-gradient(155deg, rgba(168, 28, 40, 0.28), rgba(28, 17, 26, 0.96));
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 16px rgba(212, 175, 106, 0.25);
+  }
+  .talent-card.tier-神话 { border-left: 3px solid #f2c97d; }
+  .talent-card.tier-传说 { border-left: 3px solid #c084fc; }
+  .talent-card.tier-稀有 { border-left: 3px solid #56b9ff; }
+  .talent-card.tier-普通 { border-left: 3px solid #8c8794; }
+  .talent-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 5px;
+  }
+  .talent-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .talent-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 4px;
+    border: 1px solid rgba(212, 175, 106, 0.55);
+    font-size: 11px;
+    color: transparent;
+  }
+  .talent-card.picked .talent-check {
+    background: var(--red-main);
+    border-color: var(--gold-bright);
+    color: #fff;
+  }
+  .talent-name { font-size: 14px; font-weight: 700; color: var(--text-main); }
+  .talent-origin { font-size: 11.5px; color: var(--gold-main); }
+  .talent-desc { font-size: 12.5px; color: var(--text-sub); line-height: 1.55; }
+
+  .custom-talent-box {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed rgba(212, 175, 106, 0.28);
+  }
+  .custom-talent-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(14, 10, 18, 0.78);
+    border: 1px solid rgba(212, 175, 106, 0.25);
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-top: 8px;
+    font-size: 13px;
+  }
+
+  /* 档案预览 */
+  .archive-box {
+    background: #0c0910;
+    border: 1px solid rgba(212, 175, 106, 0.32);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: "Consolas", "PingFang SC", "Microsoft YaHei", monospace;
+    font-size: 13px;
+    line-height: 1.72;
+    color: #efe8dc;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 480px;
+    overflow-y: auto;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 26px;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(22, 14, 24, 0.96);
+    border: 1px solid var(--gold-bright);
+    color: #fff6e6;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .footer-note {
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 22px;
+    letter-spacing: 1px;
+  }
+
+  @media (max-width: 720px) {
+    .app-shell { padding: 14px 10px 54px; }
+    .panel { padding: 14px 13px; }
+    .step-nav { gap: 4px; }
+    .step-btn { padding: 6px 2px; }
+    .step-label { font-size: 10.5px; }
+    .card-grid-2, .card-grid-3, .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+    .era-item { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .era-pick-btn { align-self: flex-end; }
+    .btn-row > * { flex: 1 1 auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="magic-bg" aria-hidden="true">
+  <svg viewBox="0 0 200 200" fill="none" stroke="#d4af6a" stroke-width="0.6">
+    <circle cx="100" cy="100" r="92" stroke-dasharray="4 3"/>
+    <circle cx="100" cy="100" r="82"/>
+    <circle cx="100" cy="100" r="56" stroke="#a81c28" stroke-width="0.9"/>
+    <polygon points="100,12 176,144 24,144"/>
+    <polygon points="100,188 176,56 24,56"/>
+    <rect x="44" y="44" width="112" height="112" transform="rotate(45 100 100)" stroke-dasharray="2 2"/>
+  </svg>
+</div>
+
+<div class="app-shell">
+  <header class="terminal-header">
+    <div class="brand-row">
+      <svg class="crest-icon" viewBox="0 0 64 64" fill="none">
+        <path d="M32 6L40 24L58 32L40 40L32 58L24 40L6 32L24 24L32 6Z" fill="#a81c28" stroke="#f2c97d" stroke-width="2.2"/>
+        <circle cx="32" cy="32" r="7" fill="#120d15" stroke="#f2c97d" stroke-width="2"/>
+      </svg>
+      <h1 class="brand-title">冬木之夜 · 命运配置</h1>
+    </div>
+    <div class="brand-sub">FATE/STAY NIGHT · TIMELINE &amp; CHARACTER TERMINAL</div>
+    <div class="status-pills">
+      <span><span class="status-dot"></span>大圣杯灵脉：待命</span>
+      <span>✦ 自动保存：开启</span>
+      <span id="live-clock">⏱ --:--:--</span>
+    </div>
+  </header>
+
+  <nav class="step-nav-wrap" aria-label="步骤导航">
+    <div class="step-nav" id="step-nav">
+      <button type="button" class="step-btn active" data-step="1"><span class="step-num">01</span><span class="step-label">序章</span></button>
+      <button type="button" class="step-btn" data-step="2"><span class="step-num">02</span><span class="step-label">时间线</span></button>
+      <button type="button" class="step-btn" data-step="3"><span class="step-num">03</span><span class="step-label">角色</span></button>
+      <button type="button" class="step-btn" data-step="4"><span class="step-num">04</span><span class="step-label">魔术·宝具</span></button>
+      <button type="button" class="step-btn" data-step="5"><span class="step-num">05</span><span class="step-label">天赋</span></button>
+      <button type="button" class="step-btn" data-step="6"><span class="step-num">06</span><span class="step-label">档案</span></button>
+    </div>
+  </nav>
+
+  <!-- STEP 1: 序章 -->
+  <section id="step-1" class="step-section active">
+    <div class="step-heading">欢迎来到冬木市 · 圣杯战争时间线终端</div>
+
+    <div class="panel">
+      <div class="panel-title"><span>📜 核心导语</span></div>
+      <div style="font-size:13.5px; color:var(--text-sub); line-height:1.8;">
+        这里是由冬木大圣杯灵脉记录的无数可能性之舞台。你可以切入<span class="lore-red">战前前传</span>提前挽回意难平（救下巴泽特、接回伊莉雅、解救美狄亚），也可以踏入<span class="lore-tag">2004年2月主线</span>亲历第五次圣杯战争，或是步入<span class="lore-tag">后日谈与卫宫家今天的饭</span>享受冬木烟火日常。<br>
+        完成配置后在最后一步点击<span class="lore-tag">【复制档案】</span>，切回酒馆输入框粘贴发送即可开局！
+      </div>
+    </div>
+
+    <div class="panel accordion-panel">
+      <button type="button" class="accordion-header" data-acc>
+        <span>🗺️ 冬木市地理与探索据点（点击收起/展开）</span>
+        <span class="accordion-arrow">▼</span>
+      </button>
+      <div class="accordion-body">
+        <div><span class="lore-tag">【西岸 · 深山町（旧城区）】</span></div>
+        <div>• <b>三家宅邸</b>：朴素温馨的卫宫邸（道场与仓库）、半山腰洋馆远坂邸、阴沉古旧的间桐邸。</div>
+        <div>• <b>穗群原学园</b>：白天充满社团欢笑的校园，入夜后则成为魔术师试探与吸魂结界的前线。</div>
+        <div>• <b>圆藏山 · 柳洞寺</b>：冬木最强灵脉所在古刹，山门夜禁森严。</div>
+        <div>• <b>爱因兹贝伦森林</b>：北郊雪松深处的欧式冬之城，重重幻惑结界隔绝外人。</div>
+        <div style="margin-top:8px;"><span class="lore-tag">【东岸 · 新都（新城区）】</span></div>
+        <div>• <b>冬木大桥 &amp; 未远川</b>：横跨东西两岸的红色斜拉桥，深夜常有英灵对峙。</div>
+        <div>• <b>新都商业区 &amp; 冬木教会</b>：高楼林立的现代城区、海港仓库区，以及高坡上监督者所在的冬木教会。</div>
+      </div>
+    </div>
+
+    <div class="panel accordion-panel collapsed">
+      <button type="button" class="accordion-header" data-acc>
+        <span>🏛️ 势力架构与圣杯规则速览（无剧透版）</span>
+        <span class="accordion-arrow">▼</span>
+      </button>
+      <div class="accordion-body">
+        <div>• <span class="lore-tag">圣杯战争</span>：七名御主召唤七骑从者争夺圣杯，每人持有三划强制令咒；严禁在普通人类面前暴露神秘，战斗切忌轻易暴露英灵真名。</div>
+        <div>• <span class="lore-tag">魔术协会（时钟塔）</span>：伦敦魔术师最高学府，对冬木仪式暗怀觊觎，部分特使或魔术师会提前抵达冬木。</div>
+        <div>• <span class="lore-tag">圣堂教会</span>：派遣监督者维持规则与神秘隐匿，旗下有擅长体术与黑键的“代行者”。</div>
+      </div>
+    </div>
+
+    <div class="btn-row" style="justify-content:flex-end;">
+      <button type="button" class="btn btn-primary" data-goto="2">下一步：选择时间线篇章 ▸</button>
+    </div>
+  </section>
+
+  <!-- STEP 2: 时间线篇章 -->
+  <section id="step-2" class="step-section">
+    <div class="step-heading">时间线篇章 · 选择你的切入时代</div>
+
+    <div class="panel">
+      <div style="font-size:13px; color:var(--text-sub); margin-bottom:10px;">
+        请选择故事开局的历史节点——支持<b style="color:var(--gold-bright);">战前前传改写</b>、<b style="color:var(--gold-bright);">主线三线/共通自由开局</b>，以及<b style="color:var(--gold-bright);">后日谈与卫宫饭平行日常</b>。
+      </div>
+
+      <div class="era-group-title">
+        <span>前传 · 战前改写</span>
+        <span class="era-group-sub">PREQUEL · JAN 2004</span>
+      </div>
+      <div class="era-list" id="era-list-prequel"></div>
+
+      <div class="era-group-title">
+        <span>主线 · 第五次圣杯战争</span>
+        <span class="era-group-sub">MAIN LINE · FEB 2004</span>
+      </div>
+      <div class="era-list" id="era-list-main"></div>
+
+      <div class="era-group-title">
+        <span>后日谈与日常平行线</span>
+        <span class="era-group-sub">EPILOGUE &amp; SIDE STORIES</span>
+      </div>
+      <div class="era-list" id="era-list-side"></div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn" data-goto="1">◂ 上一步</button>
+      <button type="button" class="btn btn-primary" data-goto="3">下一步：创建/选择角色 ▸</button>
+    </div>
+  </section>
+
+  <!-- STEP 3: 角色创建 -->
+  <section id="step-3" class="step-section">
+    <div class="step-heading">角色创建与身份切入</div>
+    <div class="era-banner" data-goto="2" id="era-banner-3"></div>
+
+    <div class="mode-switch-row">
+      <button type="button" class="mode-tab-btn" id="tab-mode-oc" data-mode="oc">✦ 原创角色（OC）</button>
+      <button type="button" class="mode-tab-btn" id="tab-mode-canon" data-mode="canon">🎭 扮演原著角色</button>
+    </div>
+
+    <!-- 模式 A：扮演原著角色 -->
+    <div id="step3-canon-wrap" style="display:none;">
+      <div class="panel">
+        <div class="panel-title"><span>👤 原著角色库</span><span id="canon-picked-badge" class="card-pill"></span></div>
+        <div class="field" style="margin-bottom:10px;">
+          <input type="text" class="search-input" id="canon-search" placeholder="输入姓名或身份关键词搜索（如：凛、巴泽特、Caster、Archer）...">
+        </div>
+        <div id="canon-groups-container"></div>
+
+        <div class="field" style="margin-top:12px;">
+          <label for="canon-custom-name">自定义其他原著角色名（若在上方选了“自定义其他原著人物”，或想补充形态）</label>
+          <input type="text" id="canon-custom-name" placeholder="例如：言峰绮礼 / 间桐慎二 / 葛木宗一郎 / 卫宫切嗣（青年/幽灵）">
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>🧭 原著角色开局微调（可选）</span></div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="canon-location">开局切入地点</label>
+            <input type="text" id="canon-location" placeholder="留空则依所选时间线与角色自动安排">
+          </div>
+          <div class="field">
+            <label for="canon-knowledge">情报与记忆基准</label>
+            <select id="canon-knowledge">
+              <option value="严格遵守该时间线此时应有的已知情报（不剧透）">严格遵守此时应有的已知情报（沉浸体验）</option>
+              <option value="保留原著状态，但隐约多了一丝即将改写命运的危机直觉">保留原著状态 + 轻微危机直觉</option>
+              <option value="带有微弱的未来碎片记忆（允许提前布局救人）">微弱未来碎片记忆（方便救人改写）</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="canon-goal">开局当前处境 / 想达成的目标</label>
+          <textarea id="canon-goal" placeholder="例如：在冬木教会提前拦住巴泽特；或者只是想在卫宫家认真做顿晚饭（留空由主持人顺承时间线开局）"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- 模式 B：原创角色 -->
+    <div id="step3-oc-wrap">
+      <div class="panel">
+        <div class="panel-title"><span>📋 基础信息</span></div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="oc-name">姓名 / 代号</label>
+            <input type="text" id="oc-name" placeholder="输入角色姓名（留空则由主持人命名）">
+          </div>
+          <div class="field">
+            <label for="oc-age">年龄</label>
+            <input type="text" id="oc-age" placeholder="例如：17 / 青年">
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label>性别</label>
+            <div class="segmented" id="oc-gender-group">
+              <button type="button" class="seg-btn selected" data-gender="男">男</button>
+              <button type="button" class="seg-btn" data-gender="女">女</button>
+              <button type="button" class="seg-btn" data-gender="其他">其他</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="oc-job">表面职业 / 身份伪装</label>
+            <input type="text" id="oc-job" placeholder="例如：穗群原转校生、时钟塔派遣员、自由摄影师">
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="oc-location-preset">所在地（依当前时间线推荐）</label>
+            <select id="oc-location-preset"></select>
+          </div>
+          <div class="field">
+            <label for="oc-location-custom">自定义详细地点（优先于左侧选项）</label>
+            <input type="text" id="oc-location-custom" placeholder="留空则直接使用左侧所在地">
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>✦ 身份阵营类型（将在下一步决定专属配置）</span></div>
+        <div class="card-grid-3" id="oc-type-grid"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>📝 外貌、性格与开局处境</span></div>
+        <div class="field">
+          <label for="oc-appearance">外貌描述</label>
+          <textarea id="oc-appearance" placeholder="描述角色容貌、发色瞳色、着装风格与随身显眼物品"></textarea>
+        </div>
+        <div class="field">
+          <label for="oc-personality">性格特质与日常习惯</label>
+          <textarea id="oc-personality" placeholder="描述角色性格（如冷静理性、毒舌护短、散漫却重诺）及日常嗜好"></textarea>
+        </div>
+        <div class="field">
+          <label for="oc-story">背景故事</label>
+          <textarea id="oc-story" placeholder="出身经历、与冬木市或魔术界的渊源（留空由主持人自然补全）"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="oc-scene">当前处境 / 切入目标</label>
+          <textarea id="oc-scene" placeholder="例如：刚收到情报赶往冬木教会拦截巴泽特；或者正在深山町商店街买菜偶遇大河与士郎"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn" data-goto="2">◂ 上一步：时间线</button>
+      <button type="button" class="btn btn-primary" data-goto="4">下一步：魔术·宝具 ▸</button>
+    </div>
+  </section>
+
+  <!-- STEP 4: 魔术 · 宝具 -->
+  <section id="step-4" class="step-section">
+    <div class="step-heading">魔术 · 宝具与能力武装</div>
+    <div class="era-banner" data-goto="2" id="era-banner-4"></div>
+
+    <!-- 原著扮演提示（支持魔改或留空沿用） -->
+    <div class="panel" id="canon-magic-note" style="display:none;">
+      <div class="panel-title"><span>🎭 原著角色能力与武装覆盖</span></div>
+      <div class="panel-sub" style="margin-bottom:10px;">
+        你当前选择扮演原著角色：<b id="canon-magic-name" style="color:var(--gold-bright);"></b>。以下魔术/宝具栏<b>全部留空</b>即默认原汁原味沿用原著能力；如果你希望魔改强化（比如让士郎提前觉醒魔术、或自设额外礼装/宝具），可直接填写覆盖！
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label for="canon-extra-power">额外追加武装 / 能力魔改（可选）</label>
+        <textarea id="canon-extra-power" placeholder="例如：提前掌握了投影宝石剑；或带有某件特殊魔术礼装（留空则完全按原著设定）"></textarea>
+      </div>
+    </div>
+
+    <!-- 魔术师 / 御主 / 代行者 / 退魔 / 自定义 能力区 -->
+    <div class="panel" id="magic-master-panel" style="display:none;">
+      <div class="panel-title"><span id="magic-master-title">🔮 魔术体系与武装配置</span></div>
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="m-origin">所属势力 / 出身</label>
+          <select id="m-origin">
+            <option value="按原著或由主持人自然安排">默认 / 依角色与时间线自然安排</option>
+            <option value="时钟塔（魔术协会）派遣特使/学生">时钟塔（魔术协会）</option>
+            <option value="日本本土隐世魔术或退魔世家">本土魔术 / 退魔世家</option>
+            <option value="圣堂教会（代行者 / 监督助手）">圣堂教会</option>
+            <option value="爱因兹贝伦 / 间桐 / 远坂等御三家体系">冬木御三家相关</option>
+            <option value="流浪魔术师 / 无所属独立个体">无所属 / 自由魔术师</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="m-element">魔术属性与回路水准</label>
+          <input type="text" id="m-element" placeholder="例如：火与风二重属性 · 回路30条（一流）">
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="m-join">在圣杯战争中的参战形式</label>
+          <select id="m-join">
+            <option value="作为圣杯异常诞生的“第八组御主”（持有3划令咒）">第八组特异点御主（持有3划令咒）</option>
+            <option value="非御主身份，以魔术师/代行者/旁观者身份自由介入">非御主身份自由介入战局</option>
+            <option value="在当前时间线中抢先接手或顶替某组从者契约">接手 / 顶替某组契约</option>
+            <option value="和平或日常时间线，不参与厮杀">和平/日常线，仅作日常互动</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="m-skill">擅长魔术、礼装或随身武装</label>
+          <input type="text" id="m-skill" placeholder="例如：炼金人偶与礼装；教会黑键；或填写欲召唤的从者">
+        </div>
+      </div>
+    </div>
+
+    <!-- 从者面板 -->
+    <div class="panel" id="magic-servant-panel" style="display:none;">
+      <div class="panel-title"><span>⚔️ 从者（Servant）灵基与宝具面板</span></div>
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="s-class">职阶（Class）</label>
+          <select id="s-class">
+            <option value="依角色原设/自动">依原设 / 自动</option>
+            <option value="Saber">Saber（剑士）</option>
+            <option value="Archer">Archer（弓兵）</option>
+            <option value="Lancer">Lancer（枪兵）</option>
+            <option value="Rider">Rider（骑兵）</option>
+            <option value="Caster">Caster（魔术师）</option>
+            <option value="Assassin">Assassin（暗杀者）</option>
+            <option value="Berserker">Berserker（狂战士）</option>
+            <option value="Extra / 特殊职阶">Extra（特殊职阶）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="s-tier">灵基强度定位</label>
+          <select id="s-tier">
+            <option value="标准一线从者">标准一线从者</option>
+            <option value="顶级传说英灵">顶级传说英灵</option>
+            <option value="中等偏技巧型">中等偏技巧型</option>
+            <option value="偏弱但有奇招">偏弱但有奇招</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="s-truename">英灵真名（留空依原设或由主持人保密）</label>
+          <input type="text" id="s-truename" placeholder="历史/神话英灵或自创真名">
+        </div>
+        <div class="field">
+          <label for="s-contract">契约御主方式</label>
+          <select id="s-contract">
+            <option value="顶替原著同职阶从者（直接由对应原著御主召唤，如原创Archer→替换红A、御主为远坂凛）">顶替原著同职阶从者（直接由对应原著御主召唤）</option>
+            <option value="作为第八骑特异点现界，绑定指定御主（保留原著全部七骑从者，不顶替）">第八骑特异点，绑定指定御主（不顶替原著）</option>
+            <option value="无御主独立现界（进入故事后再自行寻找御主结契）">无御主独立现界（进故事后再找御主）</option>
+            <option value="依当前时间线自然安排">依当前时间线自然安排</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="s-master">指定绑定御主（选填：选“顶替”或“绑定”且留空时，按职阶默认对应：Saber→士郎、Archer→凛、Lancer→巴泽特/绮礼、Rider→樱/慎二、Berserker→伊莉雅）</label>
+        <input type="text" id="s-master" placeholder="例如：远坂凛 / 卫宫士郎 / 间桐樱 / 巴泽特 / 或填自设原创御主名">
+      </div>
+
+      <div style="font-size:12.5px;font-weight:700;color:var(--gold-main);margin:6px 0 8px;">✦ 六维属性（留“自动”则依灵基自动分配）</div>
+      <div class="form-grid-3" id="servant-stats-grid"></div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px;">
+        <span style="font-size:12.5px;font-weight:700;color:var(--gold-main);">⚔ 宝具列表（最多 3 个，留空则沿用原设或自动生成）</span>
+        <button type="button" class="btn btn-sm" id="add-np-btn">+ 添加宝具</button>
+      </div>
+      <div id="np-list"></div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="s-skills">职阶技能与保有技能</label>
+          <input type="text" id="s-skills" placeholder="例如：对魔力 A、骑乘 A、心眼（真）B">
+        </div>
+        <div class="field">
+          <label for="s-wish">对圣杯的愿望 / 执念</label>
+          <input type="text" id="s-wish" placeholder="例如：拯救故国 / 再战一场 / 没有愿望">
+        </div>
+      </div>
+    </div>
+
+    <!-- 普通人 / 日常特长面板 -->
+    <div class="panel" id="magic-daily-panel" style="display:none;">
+      <div class="panel-title"><span>🍳 日常特长与随身携带</span></div>
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="d-hobby">日常特长 / 拿手本领</label>
+          <input type="text" id="d-hobby" placeholder="例如：和食料理、弓道、电器维修、摄影、剑道">
+        </div>
+        <div class="field">
+          <label for="d-item">随身携带的关键物品</label>
+          <input type="text" id="d-item" placeholder="例如：自行车、护身符、相机、商店街购物清单">
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn" data-goto="3">◂ 上一步：角色</button>
+      <button type="button" class="btn btn-primary" data-goto="5">下一步：抽取 Fate 天赋 ▸</button>
+    </div>
+  </section>
+
+  <!-- STEP 5: 天赋抽取 -->
+  <section id="step-5" class="step-section">
+    <div class="step-heading">Fate 天赋抽取</div>
+    <div class="era-banner" data-goto="2" id="era-banner-5"></div>
+
+    <div class="panel">
+      <div class="panel-title"><span>✦ 天赋规则（纯正型月能力池）</span></div>
+      <div style="font-size:13px; color:var(--text-sub); line-height:1.8; margin-bottom:12px;">
+        • 每次抽取获得 <b style="color:var(--gold-bright);">8 条</b> 纯正 Fate / 型月天赋，可从中点选最多 <b style="color:var(--gold-bright);">3 条</b>（也可不选直接跳过）。<br>
+        • <b style="color:#ffe9b8;">神话档（综合出率 20%）</b>为满血满配真外挂，绝不削弱；带身体负荷或触发限制的版本则归入<b style="color:#e9d0ff;">传说档</b>。<br>
+        • 可无限重抽，直到抽中满意组合；下方亦可手动添加最多 5 项自创天赋。
+      </div>
+
+      <div class="rarity-legend">
+        <span class="r-badge r-神话">神话 (20%) · 真外挂</span>
+        <span class="r-badge r-传说">传说 (25%) · 名角绝技 / 负荷版</span>
+        <span class="r-badge r-稀有">稀有 (30%) · 实用魔术与职阶技</span>
+        <span class="r-badge r-普通">普通 (25%) · 扎实出身与修养</span>
+      </div>
+
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-gold" id="draw-talents-btn">🎲 抽取天赋（重抽并清空已选）</button>
+        <button type="button" class="btn" id="reroll-talents-btn">↺ 换一批（保留已选）</button>
+      </div>
+
+      <div id="talent-status" style="text-align:center;font-size:12.5px;color:var(--gold-bright);margin-top:10px;">
+        已选天赋：0 / 3
+      </div>
+
+      <div class="talent-list" id="talent-list"></div>
+
+      <div class="custom-talent-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span style="font-size:13px;font-weight:700;color:var(--gold-main);">+ 自创天赋 / 私人际遇（最多 5 项）</span>
+          <span id="custom-talent-count" style="font-size:12px;color:var(--text-muted);">已添加 0 / 5</span>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+          <input type="text" id="custom-talent-name" class="search-input" style="flex:1 1 180px;" placeholder="天赋名称（如：提前带了阿瓦隆圣剑鞘）">
+          <input type="text" id="custom-talent-desc" class="search-input" style="flex:2 1 260px;" placeholder="效果简述（可选）">
+          <button type="button" class="btn btn-sm btn-primary" id="add-custom-talent-btn">+ 添加自创天赋</button>
+        </div>
+        <div id="custom-talent-list"></div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn" data-goto="4">◂ 上一步：魔术·宝具</button>
+      <button type="button" class="btn btn-primary" data-goto="6">下一步：生成角色档案 ▸</button>
+    </div>
+  </section>
+
+  <!-- STEP 6: 档案预览与复制 -->
+  <section id="step-6" class="step-section">
+    <div class="step-heading">档案预览与一键开局</div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>📜 冬木之夜 · 角色开局档案</span>
+        <span style="font-size:12px;color:var(--text-sub);font-weight:400;">复制后直接粘贴进酒馆聊天框发送即可</span>
+      </div>
+      <div class="archive-box" id="archive-preview"></div>
+
+      <div class="btn-row" style="margin-top:16px;">
+        <button type="button" class="btn btn-gold" id="copy-archive-btn" style="flex:2 1 210px;">📋 复制档案到剪贴板</button>
+        <button type="button" class="btn" data-goto="2">↺ 换个时间线</button>
+        <button type="button" class="btn btn-danger" id="reset-all-btn">🗑 清除全部数据</button>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn" data-goto="5">◂ 上一步：天赋</button>
+    </div>
+  </section>
+
+  <footer class="footer-note">✦ FUYUKI NIGHT · FATE/STAY NIGHT TIMELINE TERMINAL v2.0 ✦</footer>
+</div>
+
+<div class="toast" id="toast">已复制到剪贴板！回到酒馆聊天框粘贴发送即可开局</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'fsn_fuyuki_terminal_v2';
+
+  var ERAS = [
+    {
+      id: 'prequel_bazett',
+      group: 'prequel',
+      tag: '前传',
+      tagCls: 'era-tag-prequel',
+      name: '巴泽特危机篇（提前救下巴泽特）',
+      time: '2004年1月下旬 · 开战前夕',
+      locDefault: '新都·冬木教会外围街区或酒店',
+      desc: '封印指定执行者巴泽特刚以耳环召唤出原配 Lancer（库·丘林），正准备去冬木教会与旧识言峰绮礼会面——抢在暗算发生前截胡或警告她，就能改写她的命运。',
+      locs: ['新都·冬木教会外围石阶', '新都·巴泽特下榻的商务酒店', '新都·商业街咖啡馆', '由主持人根据身份自动安排']
+    },
+    {
+      id: 'prequel_caster',
+      group: 'prequel',
+      tag: '前传',
+      tagCls: 'era-tag-prequel',
+      name: '魔女逃亡篇（提前救援美狄亚）',
+      time: '2004年1月下旬 · 雨夜',
+      locDefault: '深山町·柳洞寺山脚雨夜石阶',
+      desc: '神代魔女 Caster 遭时钟塔御主阿特拉姆羞辱压榨、刚刚脱身或正酝酿反杀之际。你可以提前闯入工房介入，或抢在葛木之前于雨夜山脚向她伸出援手。',
+      locs: ['深山町·柳洞寺山脚石阶（雨夜）', '新都郊外·阿特拉姆的临时魔术工房', '圆藏山山林小径', '由主持人根据身份自动安排']
+    },
+    {
+      id: 'prequel_illya',
+      group: 'prequel',
+      tag: '前传',
+      tagCls: 'era-tag-prequel',
+      name: '冬之城接回篇（前往爱因兹贝伦接伊莉雅）',
+      time: '2004年1月中旬 · 赴日前夕 / 刚抵冬木',
+      locDefault: '北郊·爱因兹贝伦森林边缘雪道',
+      desc: '伊莉雅已召唤狂战士赫拉克勒斯，正准备赴日复仇（或刚抵达冬木北郊雪林城堡）。直面幻惑结界、老家主与海叔的威压，试着解开关于卫宫切嗣的心结并把她接走。',
+      locs: ['冬木北郊·爱因兹贝伦森林边缘雪道', '爱因兹贝伦城堡（冬之城）正门外', '德国·爱因兹贝伦雪原古堡外围', '由主持人根据身份自动安排']
+    },
+    {
+      id: 'prequel_sakura',
+      group: 'prequel',
+      tag: '前传',
+      tagCls: 'era-tag-prequel',
+      name: '暗宅微光篇（提前探访间桐邸救樱）',
+      time: '2004年1月下旬 · 夜',
+      locDefault: '深山町·间桐邸铁门外',
+      desc: '间桐樱刚刚在无意间召唤出 Rider 美杜莎，正面对慎二索要控制权、也承受着间桐家地下室的阴影。趁圣杯战争尚未全面打响前探访间桐邸，守护少女最后的微光。',
+      locs: ['深山町·间桐邸大门外巷口', '深山町·卫宫邸客厅（樱刚来帮忙做饭）', '深山町·穗群原学园弓道场', '由主持人根据身份自动安排']
+    },
+    {
+      id: 'main_common',
+      group: 'main',
+      tag: '主线 · 推荐',
+      tagCls: 'era-tag-main',
+      name: '开幕前夜 · 全线共通篇',
+      time: '2004年2月1日 · 深夜',
+      locDefault: '未远川河堤或深山町街区',
+      desc: '最经典的自由起点！Fate / UBW / HF 三条路线均尚未分叉，七组势力暗流涌动。你可以自由探索整座冬木市，通过自身行动走出独一无二的混搭真结局。',
+      locs: ['新都·商务酒店客房（刚抵达冬木）', '未远川河堤·通往深山町阶梯口', '深山町·卫宫邸周边', '深山町·远坂邸周边', '由主持人根据身份自动安排']
+    },
+    {
+      id: 'main_fate',
+      group: 'main',
+      tag: '主线 · Fate',
+      tagCls: 'era-tag-main',
+      name: 'Fate 线 · 誓约圣剑篇',
+      time: '2004年2月2日 · 深夜',
+      locDefault: '深山町·卫宫邸周边',
+      desc: '骑士王 Saber 于冬夜仓库降临之夜。整体氛围倾向于正统圣杯战争的荣耀交锋、守护同伴以及直面亚瑟王生前执念的炽热王道线。',
+      locs: ['深山町·卫宫邸庭院外围', '深山町·通往远坂邸的坡道', '新都·冬木大桥夜景', '由主持人根据身份自动安排']
+    },
+    {
+      id: 'main_ubw',
+      group: 'main',
+      tag: '主线 · UBW',
+      tagCls: 'era-tag-main',
+      name: 'UBW 线 · 无限剑制篇',
+      time: '2004年2月3日 · 傍晚',
+      locDefault: '深山町·穗群原学园或远坂邸',
+      desc: '校园交锋正式打响，红衣 Archer 与卫宫士郎的理想冲突暗暗升温，远坂凛与柳洞寺 Caster 阵营的魔术师智斗即将展开。',
+      locs: ['深山町·穗群原学园教学楼', '深山町·远坂邸客厅', '新都·冬木教会石阶', '由主持人根据身份自动安排']
+    },
+    {
+      id: 'main_hf',
+      group: 'main',
+      tag: '主线 · HF',
+      tagCls: 'era-tag-main',
+      name: 'HF 线 · 天之杯暗潮篇',
+      time: '2004年2月3日 · 阴冷夜色',
+      locDefault: '深山町·雨夜归途街巷',
+      desc: '黑影悄然浮现、异常伤亡开始在市区蔓延。面对大圣杯最深层的恶意与间桐樱背负的命运，每一步选择都将直击圣杯战争的残酷真相。',
+      locs: ['深山町·间桐邸附近暗巷', '深山町·卫宫邸厨房与玄关', '圆藏山·山脚石阶', '由主持人根据身份自动安排']
+    },
+    {
+      id: 'side_ha',
+      group: 'side',
+      tag: '后日谈',
+      tagCls: 'era-tag-side',
+      name: 'Fate/hollow ataraxia · 四日轮回篇',
+      time: '2004年10月 · 奇妙的四日循环',
+      locDefault: '深山町·卫宫邸庭院或商业街',
+      desc: '圣杯战争结束半年后的冬木市，不知为何所有人与七骑从者都存活并安稳同住在这座城市里——白天满是热闹闹腾的轻松喜剧，夜晚却隐藏着四日轮回的秘密。',
+      locs: ['深山町·卫宫邸走廊（全员蹭饭中）', '深山町·商店街或哥本哈根咖啡馆', '新都·市民泳池或水边广场', '新都·冬木大桥（深夜异变）']
+    },
+    {
+      id: 'side_epilogue',
+      group: 'side',
+      tag: '后日谈',
+      tagCls: 'era-tag-side',
+      name: '圣杯战后 · 时钟塔与和平后日谈',
+      time: '2004年春 · 战后余韵',
+      locDefault: '伦敦时钟塔校园 或 冬木春季樱花路',
+      desc: '第五次圣杯战争正式落下帷幕后的新篇章：你可以选择留在春季樱花盛开的冬木市守护日常，或是跟随远坂凛与士郎一起踏上前往伦敦时钟塔求学与拆解大圣杯的旅程。',
+      locs: ['伦敦·时钟塔学部庭院', '伦敦·租住的红砖公寓', '深山町·樱花飘落的冬木坡道', '由主持人根据身份自动安排']
+    },
+    {
+      id: 'side_gohan',
+      group: 'side',
+      tag: '日常平行',
+      tagCls: 'era-tag-side',
+      name: '卫宫家今天的饭 · 冬木烟火篇',
+      time: '和平平行时间线 · 四季日常',
+      locDefault: '深山町·卫宫邸厨房或商店街',
+      desc: '没有圣杯厮杀、没有黑泥悲剧的温柔平行世界！大家都在冬木市安稳生活着——逛超市买打折食材、下厨做暖胃料理、校园社团热闹聚会，全是治愈烟火气。',
+      locs: ['深山町·卫宫邸暖桌餐厅', '深山町·商店街生鲜市场', '深山町·中华料理店“泰山”', '穗群原学园·弓道场']
+    }
+  ];
+
+  var CANON_GROUPS = [
+    {
+      title: '深山町与穗群原学园',
+      roles: [
+        { id: '卫宫士郎', name: '卫宫士郎', tag: '高二学生 / 见习魔术师', desc: '擅长家务修理与和食料理，正直固执，正学习强化与投影魔术。', loc: '深山町·卫宫邸' },
+        { id: '远坂凛', name: '远坂凛', tag: '高二优等生 / 宝石魔术师', desc: '校园偶像级优等生，私下精明毒舌且机械白痴，精通五大元素与八极拳。', loc: '深山町·远坂邸' },
+        { id: '间桐樱', name: '间桐樱', tag: '高一后辈 / Rider真御主', desc: '温柔贤惠常去卫宫邸做饭，内心背负重担却拼命珍惜日常。', loc: '深山町·卫宫邸或间桐邸' },
+        { id: '藤村大河', name: '藤村大河', tag: '英语教师 / 剑道高手', desc: '元气脱线又爱蹭饭的监护人，关键时刻极度护短可靠。', loc: '深山町·卫宫邸或学园' },
+        { id: '柳洞一成', name: '柳洞一成', tag: '学生会长 / 士郎挚友', desc: '端正刻板的柳洞寺住持之子，总能敏锐察觉身边好友的不对劲。', loc: '穗群原学园学生会室' },
+        { id: '间桐慎二', name: '间桐慎二', tag: '弓道部副主将', desc: '傲慢虚荣却因无魔术回路而自卑，也是个可供深度洗白或彻底颠覆的视角。', loc: '穗群原学园或间桐邸' },
+        { id: '葛木宗一郎', name: '葛木宗一郎', tag: '历史教师 / 暗杀拳法“蛇”', desc: '寡言严谨的教师，面对孤苦无依的魔女美狄亚愿意给予容身之处。', loc: '深山町·柳洞寺或学园' }
+      ]
+    },
+    {
+      title: '教会、爱因兹贝伦与前传人物',
+      roles: [
+        { id: '伊莉雅丝菲尔', name: '伊莉雅丝菲尔', tag: '爱因兹贝伦小圣杯', desc: '银发红瞳、天真与残酷并存的少女，身边跟随两名女仆与 Berserker。', loc: '爱因兹贝伦城堡' },
+        { id: '巴泽特·弗拉加·马克雷密斯', name: '巴泽特', tag: '封印指定执行者 / Lancer原御主', desc: '实力极强的女魔术师，持有逆转因果的魔剑佛拉格拉克（极适合前传/HA线）。', loc: '新都·商务酒店或教会外' },
+        { id: '言峰绮礼', name: '言峰绮礼', tag: '冬木教会神父 / 监督者', desc: '表面庄重深沉、嗜辣麻婆豆腐，内里以观察他人挣扎与痛苦为悦。', loc: '新都·冬木教会' },
+        { id: '卡莲·奥尔黛西亚', name: '卡莲·奥尔黛西亚', tag: '圣堂教会代理监督（HA线）', desc: '毒舌冷静又带有神秘受虐倾听体质的修女，在 HA 线与和平线十分活跃。', loc: '新都·冬木教会' },
+        { id: '塞拉 / 莉洁莉特', name: '塞拉 / 莉洁莉特', tag: '爱因兹贝伦女仆', desc: '忠心守护伊莉雅的人造人双女仆，一严厉唠叨、一天然呆大力士。', loc: '爱因兹贝伦城堡' }
+      ]
+    },
+    {
+      title: '七骑英灵与特殊从者',
+      roles: [
+        { id: '阿尔托莉雅', name: '阿尔托莉雅（Saber）', tag: '剑士 / 骑士王', desc: '庄重正直、对美食有着惊人执念的最强剑士，持有风王结界与圣剑。', loc: '卫宫邸或即将被召唤瞬间' },
+        { id: '红衣Archer', name: '红衣 Archer（无铭）', tag: '弓兵 / 远坂从者', desc: '白发褐肤、毒舌务实且擅长家务料理，双剑近战与超远程狙击兼备。', loc: '远坂邸或新都夜空' },
+        { id: '库·丘林', name: '库·丘林（Lancer）', tag: '枪兵 / 凯尔特光之子', desc: '豪爽义气重承诺，讨厌卑劣手段，擅长绝杀魔枪与卢恩魔术。', loc: '新都高处或巴泽特身旁' },
+        { id: '美杜莎', name: '美杜莎（Rider）', tag: '骑兵 / 守护樱', desc: '紫发眼罩（日常戴平光眼镜）的高挑冷艳从者，寡言却真心温柔守护着樱。', loc: '间桐邸周边或深山町屋顶' },
+        { id: '美狄亚', name: '美狄亚（Caster）', tag: '魔术师 / 神代魔女', desc: '狡黠高傲的神代公主，经历背叛后极度渴望一份纯粹接纳与温暖。', loc: '柳洞寺或逃亡雨夜' },
+        { id: '佐佐木小次郎', name: '佐佐木小次郎（Assassin）', tag: '暗杀者 / 山门剑客', desc: '风雅洒脱的守门浪人，一生只为追求极致的秘剑“燕返”与一场痛快对决。', loc: '柳洞寺山门石阶' },
+        { id: '赫拉克勒斯', name: '赫拉克勒斯（Berserker）', tag: '狂战士 / 大英雄', desc: '虽然失去语言理性，却会用“十二试炼”之躯死死护住伊莉雅的铁壁巨人。', loc: '伊莉雅身旁' },
+        { id: '吉尔伽美什', name: '吉尔伽美什', tag: '英雄王 / 第八骑', desc: '傲慢至极的古代乌鲁克之王，坐拥王之财宝，在暗处审视这场冬木游戏。', loc: '冬木教会地下或新都摩天楼顶' },
+        { id: '自定义其他原著人物', name: '其他原著角色（手动指定）', tag: '自由输入', desc: '手动填写未列出的原著角色（如卫宫切嗣、间桐脏砚、露维亚瑟琳塔、安哥拉曼纽等）。', loc: '' }
+      ]
+    }
+  ];
+
+  var OC_TYPES = [
+    { id: '魔术师 / 原创御主', tag: '神秘侧', desc: '时钟塔特使、本土魔术世家或新参战御主。', panel: 'master' },
+    { id: '原创从者（Servant）', tag: '英灵侧', desc: '自设职阶、六维属性与最多3个宝具的强力英灵。', panel: 'servant' },
+    { id: '圣堂教会代行者', tag: '教会侧', desc: '精通八极拳、黑键与洗礼咏唱的教会执行人。', panel: 'master' },
+    { id: '混血 / 退魔家族', tag: '异能侧', desc: '拥有退魔直觉、魔眼或特殊血脉的异能者。', panel: 'master' },
+    { id: '普通学生 / 市民', tag: '日常侧', desc: '穗群原学园学生或冬木居民，适合日常或普通人逆袭。', panel: 'daily' },
+    { id: '完全自定义身份', tag: '自由设定', desc: '任意型月世界观下的特殊来客或独立存在。', panel: 'master' }
+  ];
+
+  var STAT_KEYS = [
+    { key: 'str', label: '筋力' },
+    { key: 'end', label: '耐久' },
+    { key: 'agi', label: '敏捷' },
+    { key: 'mana', label: '魔力' },
+    { key: 'luck', label: '幸运' },
+    { key: 'np', label: '宝具' }
+  ];
+  var STAT_RANKS = ['自动', 'EX', 'A++', 'A+', 'A', 'B+', 'B', 'C', 'D', 'E'];
+
+  /* 40 条纯正 Fate / 型月天赋池：神话(10满血真外挂) / 传说(12名角绝技或有负荷版) / 稀有(10) / 普通(8) */
+  var TALENT_POOL = [
+    { r: '神话', name: '直死之魔眼（两仪式·完全体）', origin: '空之境界 · 两仪式', desc: '直连根源的顶级魔眼，肉体与大脑可完全承受负荷。能直接看破并斩断万物、魔术结界甚至概念规则的“死之线”，无视绝大部分防御与不死再生。' },
+    { r: '神话', name: '王之财宝（吉尔伽美什·全开放）', origin: 'Fate/stay night · 英雄王', desc: '连接“人类智慧的原典”之金色宝库。可瞬间在空中展开成百上千道金色涟漪射出无数原典宝具并自动回收，全面克制绝大多数英灵与防御术式。' },
+    { r: '神话', name: '阿瓦隆·遥远的理想乡（完全体）', origin: 'Fate/stay night · 阿尔托莉雅', desc: '圣剑剑鞘完全解放之态。常驻赋予不老与惊人的重伤再生；展开真名时连五大魔法在内的一切干涉与攻击都会被彻底隔绝于妖精乡之外。' },
+    { r: '神话', name: '无限剑制·固有结界（完全习得）', origin: 'Fate/stay night · 英灵卫宫', desc: '完整掌握英灵卫宫的固有结界“Unlimited Blade Works”。一眼即可解析目睹过的武器结构（神造兵装等规格外武装除外），不仅能大量投影复制，更能将整片战场拖入漫天插满宝具的剑丘。' },
+    { r: '神话', name: '千里眼（EX · 冠位级）', origin: 'Fate 系列 · 所罗门 / 梅林系', desc: '视力超越物理与时间限制，不仅能将整座冬木市的风吹草动尽收眼底，更能洞悉当前与部分未来因果片段，几乎一眼识破他人真名与底牌。' },
+    { r: '神话', name: '十二试炼·神之手（赫拉克勒斯）', origin: 'Fate/stay night · Berserker', desc: '将肉体化作不朽顽铠的神话级宝具。B级及以下的普通攻击与魔术完全无效；拥有11次死而复生的机会，且对曾造成致死伤害的同类攻击获得极高抗性与免疫。' },
+    { r: '神话', name: '第二魔法·万华镜（泽尔里奇系）', origin: '型月世界观 · 宝石翁', desc: '掌握干涉平行世界之魔法的破格才能。可从相邻平行世界汲取近乎无限的魔力，甚至在危机时刻瞥见其他世界线的分歧结果与可能性。' },
+    { r: '神话', name: '第五魔法·青（苍崎青子）', origin: '魔法使之夜 · 苍崎青子', desc: '涉及时间秩序与因果推移的破格破坏性魔法。拥有堪称毁天灭地的魔弹爆发力，以及在极少数情况下逆转或推移时间顺序改写生死局面的奇迹权能。' },
+    { r: '神话', name: '星之开拓者（EX）', origin: 'Fate 系列 · 人类史特权', desc: '赋予改变历史之英雄的特殊技能。能将一切“绝对不可能突破的绝境”强行转化为“有概率实现之事”，越是逆风越容易创造惊天翻盘。' },
+    { r: '神话', name: '日轮呀，具足为甲（迦尔纳·黄金铠甲）', origin: 'Fate 系列 · 施舍的英雄', desc: '与太阳神之子肉体同化的不朽黄金铠甲（常驻防御型宝具）。只要装备在身就能将一切物理、魔术乃至宝具伤害削减至十分之一（减伤90%）；不含攻击光枪《日轮呀，顺从死亡》。' },
+
+    { r: '传说', name: '直死之魔眼（远野志贵·负荷版）', origin: '月姬 · 远野志贵', desc: '同样具备斩断万物死线与“死之点”的恐怖魔眼，但常人肉体与大脑难以长期负担，连续使用会伴随剧烈头痛与脑负荷过载，平时需佩戴“魔眼杀”眼镜封印。' },
+    { r: '传说', name: '固有时间制御（卫宫切嗣）', origin: 'Fate/Zero · 魔术师杀手', desc: '将自身固有结界压缩于体内的时间操控魔术。可瞬间开启2~4倍速实现超高速突袭与装弹，但高倍加速会让心脏与血管承受剧烈反噬负荷，不能持久战。' },
+    { r: '传说', name: '起源弹（卫宫切嗣）', origin: 'Fate/Zero · 魔术师杀手', desc: '以自身肋骨制成的“切断与结合”概念武装（附带特殊枪械）。一旦命中运转中的魔术防御或结界，会令目标体内的魔术回路永久断裂乱接并爆裂。' },
+    { r: '传说', name: '斩抉战神之剑·佛拉格拉克（巴泽特）', origin: 'Fate/hollow ataraxia · 巴泽特', desc: '凯尔特战神传承的逆光迎击宝具。必须在对方祭出真正意义上的“王牌必杀”后才可发动，发动瞬间能逆转时间先于对手出招一击贯穿其心脏。' },
+    { r: '传说', name: '神代高速神言（美狄亚）', origin: 'Fate/stay night · Caster', desc: '来自神代的顶级魔术咏唱法。无需现代魔术繁琐的多小节咏唱，仅需吐出一个神代音节即可瞬发威力堪比战略级礼装的庞大大魔术。' },
+    { r: '传说', name: '燕返·多重次元屈折（佐佐木小次郎）', origin: 'Fate/stay night · Assassin', desc: '绝非魔术或宝具，而是纯粹剑术磨炼至极致的武道绝技。在极小空间内瞬间同时劈出三道完全重叠封锁退路的斩击，堪称近身对决噩梦。' },
+    { r: '传说', name: '无二打·八极拳极意（李书文）', origin: 'Fate 系列 · 李书文', desc: '不需要第二击的暗杀拳法极致。近身爆发的劲力可直接穿透护甲震伤脏腑，配合简单强化魔术便足以与正规魔术师乃至从者周旋。' },
+    { r: '传说', name: '五大元素·转换（远坂凛）', origin: 'Fate/stay night · 远坂凛', desc: '千年一遇的五大元素全属性转换体质。能完美驱动地、水、火、风、空全部五种常规魔术系统，配合宝石储魔可打出极高瞬时爆发。' },
+    { r: '传说', name: '直感（A · 阿尔托莉雅）', origin: 'Fate/stay night · Saber', desc: '近乎未来预知级别的战斗第六感。在视线受阻、奇袭暗算或高速混战中，大脑能先一步自动识别出最能保命并反杀的唯一路线。' },
+    { r: '传说', name: '心眼（真 · 英灵卫宫）', origin: 'Fate/stay night · Archer', desc: '并非天赋神通，而是靠无数次死斗磨练出的绝对冷静观察力。即使处于全属性劣势，也能看穿对手招式习惯并在一招内寻得翻盘破绽。' },
+    { r: '传说', name: '黄金律（A）', origin: 'Fate 系列 · 财富宿命', desc: '一生绝对不为金钱发愁的特殊宿命。无论是采购顶级魔术宝石、拍下稀世英灵触媒，还是包下整栋酒店收集情报都游刃有余。' },
+    { r: '传说', name: '妖精眼（阿尔托莉雅·Caster 系）', origin: 'Fate 系列 · 观测真伪', desc: '能一眼看穿他人话语背后的真实企图、恶意伪装或虚情假意。在言峰教会或夜间结盟谈判桌上极难被花言巧语蒙骗。' },
+
+    { r: '稀有', name: '卢恩魔术（库·丘林系）', origin: 'Fate 系列 · 北欧魔术', desc: '掌握北欧18种正统卢恩符文，能瞬间赋予武器锋锐、张开简易防御壁或施放隐匿/侦测术式，攻防极为万金油。' },
+    { r: '稀有', name: '避矢的加护（B）', origin: 'Fate/stay night · Lancer', desc: '只要敌人位于视野之中，针对自身发射的弓箭、枪械与常规飞行道具都将极难命中，大大克制远程狙击手。' },
+    { r: '稀有', name: '气息遮断（A）', origin: 'Fate 系列 · Assassin 职阶技', desc: '将自身呼吸、魔力波动与杀气完全隐匿的暗杀技艺。潜伏观察时连老练魔术师的警戒结界也很难察觉；但转入主动攻击态势时隐匿效果会大幅下降。' },
+    { r: '稀有', name: '魔力放出（B）', origin: 'Fate 系列 · 魔力增幅', desc: '将大量魔力直接附着在武器或四肢上喷薄而出，使单次斩击、突刺或爆发跳跃的速度与破坏力瞬间成倍暴涨。' },
+    { r: '稀有', name: '人偶魔术（苍崎橙子流）', origin: '空之境界 · 苍崎橙子', desc: '擅长制作精巧且接近真人的魔术自律人偶与义肢，既可用来远程侦查、替身挡刀，也能在近身战中放出奇袭。' },
+    { r: '稀有', name: '阵地作成（魔术工房）', origin: 'Fate 系列 · Caster 职阶技', desc: '对据点布设警戒、隐匿与增幅结界极其拿手。只要待在自己提前布置好的宅邸或酒店房间内，魔力恢复速度与防御力都会大幅提升。' },
+    { r: '稀有', name: '洗礼咏唱与黑键投掷', origin: '圣堂教会 · 代行者', desc: '熟练掌握教会对魔术与灵体有效的净化咏唱，袖中常备多把可精准封锁对手影子与退路的投掷圣剑“黑键”。' },
+    { r: '稀有', name: '石化/魅惑魔眼（低阶）', origin: '型月魔眼体系', desc: '拥有具备压迫感或微弱精神暗示的魔眼。对魔力低下的普通人和低阶魔术师极易奏效，强敌也能在瞬间出现一瞬僵直。' },
+    { r: '稀有', name: '单独行动（B）', origin: 'Fate 系列 · Archer 职阶技', desc: '极度节省魔力的特质。即使失去御主供魔，仍可独立现界维持约两天时间（发动宝具等大消耗行动除外）。' },
+    { r: '稀有', name: '封印指定执行者资历', origin: '魔术协会 · 实战派', desc: '曾参与过多次协会内部异端猎杀的实战派魔术师，擅长看穿敌方魔术师弱点与应对各种阴险偷袭。' },
+
+    { r: '普通', name: '时钟塔名门出身', origin: '魔术协会 · 伦敦', desc: '名门之后，对冬木圣杯战争的基础文献、十大魔术师礼仪与各大名门秘闻比常人更了解，不容易踩常识性陷阱。' },
+    { r: '普通', name: '远东魔术世家继承者', origin: '日本本土魔术界', desc: '熟悉日本灵脉风土、神道结界与本地习俗，在深山町与柳洞寺一带行动时天然多几分地头蛇便利。' },
+    { r: '普通', name: '圣堂教会外勤神职', origin: '圣堂教会', desc: '持有教会正式神职文书，走入冬木教会时能合法要求监督者言峰绮礼提供基本规则庇护与中立接待。' },
+    { r: '普通', name: '强化魔术专精', origin: '基础魔术', desc: '把最基础的“强化”打磨得极其顺手——随手抄起木刀、铁管或硬币强化后便能击碎防弹玻璃。' },
+    { r: '普通', name: '神代典籍与英雄史诗通识', origin: '学术素养', desc: '熟读东西方古老神话与骑士传说，只要亲眼看到从者使出的招式或武器外貌，往往能更快推导出对方真名。' },
+    { r: '普通', name: '灵脉与结界敏锐度', origin: '基础感知', desc: '天生对空气中的以太变化敏感，路过隐藏结界或魔力节点时脊背会先一步产生清晰警兆。' },
+    { r: '普通', name: '应急魔术疗伤', origin: '基础治愈', desc: '精通战后紧急止血、接骨与简单魔力安抚，虽然不能起死回生，但能保证重伤不至于立刻失去行动能力。' },
+    { r: '普通', name: '传统武道与弓道修养', origin: '日常武艺', desc: '自幼在道场修行剑道或弓道，拥有远超普通高中生的体能、动态视力与面对凶险时的沉着胆识。' }
+  ];
+
+  function createDefaultState() {
+    return {
+      step: 1,
+      eraId: 'main_common',
+      mode: 'oc',
+      canonId: '卫宫士郎',
+      canonSearch: '',
+      canonCustomName: '',
+      canonLocation: '',
+      canonKnowledge: '严格遵守该时间线此时应有的已知情报（不剧透）',
+      canonGoal: '',
+      canonExtraPower: '',
+      ocName: '',
+      ocAge: '',
+      ocGender: '男',
+      ocJob: '',
+      ocLocationPreset: '',
+      ocLocationCustom: '',
+      ocType: '魔术师 / 原创御主',
+      ocAppearance: '',
+      ocPersonality: '',
+      ocStory: '',
+      ocScene: '',
+      mOrigin: '按原著或由主持人自然安排',
+      mElement: '',
+      mJoin: '作为圣杯异常诞生的“第八组御主”（持有3划令咒）',
+      mSkill: '',
+      sClass: '依角色原设/自动',
+      sTier: '标准一线从者',
+      sTruename: '',
+      sContract: '顶替原著同职阶从者（直接由对应原著御主召唤，如原创Archer→替换红A、御主为远坂凛）',
+      sMaster: '',
+      sStats: { str: '自动', end: '自动', agi: '自动', mana: '自动', luck: '自动', np: '自动' },
+      sNps: [{ name: '', rank: '-', type: '-', range: '', desc: '' }],
+      sSkills: '',
+      sWish: '',
+      dHobby: '',
+      dItem: '',
+      drawnTalents: [],
+      pickedTalents: [],
+      customTalents: []
+    };
+  }
+
+  var state = loadState();
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return createDefaultState();
+      var parsed = JSON.parse(raw);
+      var def = createDefaultState();
+      return Object.assign(def, parsed, {
+        sStats: Object.assign(def.sStats, parsed.sStats || {}),
+        sNps: Array.isArray(parsed.sNps) && parsed.sNps.length ? parsed.sNps.slice(0, 3) : def.sNps,
+        drawnTalents: Array.isArray(parsed.drawnTalents) ? parsed.drawnTalents : [],
+        pickedTalents: Array.isArray(parsed.pickedTalents) ? parsed.pickedTalents.slice(0, 3) : [],
+        customTalents: Array.isArray(parsed.customTalents) ? parsed.customTalents.slice(0, 5) : []
+      });
+    } catch (e) {
+      return createDefaultState();
+    }
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getEra() {
+    return ERAS.find(function (e) { return e.id === state.eraId; }) || ERAS[4];
+  }
+
+  function showToast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { el.classList.remove('show'); }, 2400);
+  }
+
+  function updateClock() {
+    var now = new Date();
+    var h = String(now.getHours()).padStart(2, '0');
+    var m = String(now.getMinutes()).padStart(2, '0');
+    var s = String(now.getSeconds()).padStart(2, '0');
+    document.getElementById('live-clock').textContent = '⏱ ' + h + ':' + m + ':' + s;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  function goToStep(stepNum) {
+    state.step = stepNum;
+    saveState();
+    var sections = document.querySelectorAll('.step-section');
+    for (var i = 0; i < sections.length; i++) {
+      sections[i].classList.toggle('active', sections[i].id === 'step-' + stepNum);
+    }
+    var navBtns = document.querySelectorAll('#step-nav .step-btn');
+    for (var j = 0; j < navBtns.length; j++) {
+      var s = Number(navBtns[j].getAttribute('data-step'));
+      navBtns[j].classList.toggle('active', s === stepNum);
+      navBtns[j].classList.toggle('done', s < stepNum);
+    }
+    if (stepNum === 2) renderStep2();
+    if (stepNum === 3) renderStep3();
+    if (stepNum === 4) renderStep4();
+    if (stepNum === 5) {
+      renderEraBanner('era-banner-5');
+      if (state.drawnTalents.length === 0) drawTalents(false);
+      else renderTalents();
+    }
+    if (stepNum === 6) renderArchive();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderEraBanner(elId) {
+    var era = getEra();
+    var el = document.getElementById(elId);
+    if (!el) return;
+    el.innerHTML =
+      '<div>' +
+        '<div class="era-banner-label">当前选定时间线 · ' + escapeHtml(era.time) + '</div>' +
+        '<div class="era-banner-name">' + escapeHtml(era.name) + '</div>' +
+        '<div class="era-banner-sub">' + escapeHtml(era.desc) + '</div>' +
+      '</div>' +
+      '<span class="era-banner-change">点击切换时间线 ▸</span>';
+  }
+
+  function renderStep2() {
+    var buckets = { prequel: [], main: [], side: [] };
+    ERAS.forEach(function (era) {
+      var sel = state.eraId === era.id ? ' selected' : '';
+      var html =
+        '<div class="era-item' + sel + '" data-era="' + escapeHtml(era.id) + '">' +
+          '<div class="era-item-main">' +
+            '<div class="era-item-top">' +
+              '<span class="era-item-title">' + escapeHtml(era.name) + '</span>' +
+              '<span class="era-tag ' + escapeHtml(era.tagCls) + '">' + escapeHtml(era.tag) + '</span>' +
+              '<span class="era-time">' + escapeHtml(era.time) + '</span>' +
+            '</div>' +
+            '<div class="era-item-desc">' + escapeHtml(era.desc) + '</div>' +
+          '</div>' +
+          '<div class="era-pick-btn">' + (sel ? '✓ 已选此篇' : '选此篇章 ▸') + '</div>' +
+        '</div>';
+      buckets[era.group].push(html);
+    });
+    document.getElementById('era-list-prequel').innerHTML = buckets.prequel.join('');
+    document.getElementById('era-list-main').innerHTML = buckets.main.join('');
+    document.getElementById('era-list-side').innerHTML = buckets.side.join('');
+  }
+
+  function renderCanonGroups() {
+    var kw = (state.canonSearch || '').trim().toLowerCase();
+    var container = document.getElementById('canon-groups-container');
+    var html = CANON_GROUPS.map(function (grp, gIdx) {
+      var filtered = grp.roles.filter(function (r) {
+        if (!kw) return true;
+        return (r.name + ' ' + r.tag + ' ' + r.desc).toLowerCase().indexOf(kw) >= 0;
+      });
+      if (filtered.length === 0) return '';
+      var cards = filtered.map(function (r) {
+        var sel = state.canonId === r.id ? ' selected' : '';
+        return '<div class="select-card' + sel + '" data-canon="' + escapeHtml(r.id) + '">' +
+          '<div class="card-name">' + escapeHtml(r.name) + '</div>' +
+          '<div class="card-desc">' + escapeHtml(r.desc) + '</div>' +
+          '<span class="card-pill">' + escapeHtml(r.tag) + '</span>' +
+        '</div>';
+      }).join('');
+      return '<div class="accordion-panel" style="margin-bottom:10px;border:1px solid rgba(212,175,106,0.2);border-radius:10px;padding:10px 12px;background:rgba(14,10,18,0.55);">' +
+        '<button type="button" class="accordion-header" data-acc>' +
+          '<span>' + escapeHtml(grp.title) + '（' + filtered.length + '人）</span>' +
+          '<span class="accordion-arrow">▼</span>' +
+        '</button>' +
+        '<div class="accordion-body"><div class="card-grid-3">' + cards + '</div></div>' +
+      '</div>';
+    }).join('');
+    container.innerHTML = html || '<div style="font-size:13px;color:var(--text-muted);padding:10px;">未找到匹配的角色，请换个关键词或在下方手动填写自定义原著人物。</div>';
+  }
+
+  function renderStep3() {
+    renderEraBanner('era-banner-3');
+    var isCanon = state.mode === 'canon';
+    document.getElementById('tab-mode-oc').classList.toggle('active', !isCanon);
+    document.getElementById('tab-mode-canon').classList.toggle('active', isCanon);
+    document.getElementById('step3-canon-wrap').style.display = isCanon ? 'block' : 'none';
+    document.getElementById('step3-oc-wrap').style.display = isCanon ? 'none' : 'block';
+
+    if (isCanon) {
+      document.getElementById('canon-search').value = state.canonSearch;
+      document.getElementById('canon-picked-badge').textContent = '已选：' + state.canonId;
+      renderCanonGroups();
+      document.getElementById('canon-custom-name').value = state.canonCustomName;
+      document.getElementById('canon-location').value = state.canonLocation;
+      document.getElementById('canon-knowledge').value = state.canonKnowledge;
+      document.getElementById('canon-goal').value = state.canonGoal;
+      return;
+    }
+
+    document.getElementById('oc-name').value = state.ocName;
+    document.getElementById('oc-age').value = state.ocAge;
+    document.getElementById('oc-job').value = state.ocJob;
+    document.getElementById('oc-location-custom').value = state.ocLocationCustom;
+    document.getElementById('oc-appearance').value = state.ocAppearance;
+    document.getElementById('oc-personality').value = state.ocPersonality;
+    document.getElementById('oc-story').value = state.ocStory;
+    document.getElementById('oc-scene').value = state.ocScene;
+
+    var gBtns = document.querySelectorAll('#oc-gender-group .seg-btn');
+    for (var i = 0; i < gBtns.length; i++) {
+      gBtns[i].classList.toggle('selected', gBtns[i].getAttribute('data-gender') === state.ocGender);
+    }
+
+    var era = getEra();
+    var locSel = document.getElementById('oc-location-preset');
+    locSel.innerHTML = era.locs.map(function (l) {
+      return '<option value="' + escapeHtml(l) + '">' + escapeHtml(l) + '</option>';
+    }).join('');
+    if (era.locs.indexOf(state.ocLocationPreset) >= 0) {
+      locSel.value = state.ocLocationPreset;
+    } else {
+      state.ocLocationPreset = era.locs[0];
+      locSel.value = era.locs[0];
+    }
+
+    var ocGrid = document.getElementById('oc-type-grid');
+    ocGrid.innerHTML = OC_TYPES.map(function (t) {
+      var sel = state.ocType === t.id ? ' selected' : '';
+      return '<div class="select-card' + sel + '" data-octype="' + escapeHtml(t.id) + '">' +
+        '<div class="card-name">' + escapeHtml(t.id) + '</div>' +
+        '<div class="card-desc">' + escapeHtml(t.desc) + '</div>' +
+        '<span class="card-pill">' + escapeHtml(t.tag) + '</span>' +
+      '</div>';
+    }).join('');
+  }
+
+  function isCanonServant(id) {
+    return ['阿尔托莉雅', '红衣Archer', '库·丘林', '美杜莎', '美狄亚', '佐佐木小次郎', '赫拉克勒斯', '吉尔伽美什'].indexOf(id) >= 0;
+  }
+
+  function renderStep4() {
+    renderEraBanner('era-banner-4');
+    var isCanon = state.mode === 'canon';
+    var era = getEra();
+    document.getElementById('canon-magic-note').style.display = isCanon ? 'block' : 'none';
+
+    var showMaster = false;
+    var showServant = false;
+    var showDaily = false;
+
+    if (isCanon) {
+      var cname = state.canonId === '自定义其他原著人物' ? (state.canonCustomName || '自定义原著角色') : state.canonId;
+      document.getElementById('canon-magic-name').textContent = cname;
+      document.getElementById('canon-extra-power').value = state.canonExtraPower;
+      if (isCanonServant(state.canonId)) {
+        showServant = true;
+      } else if (era.id === 'side_gohan') {
+        showDaily = true;
+      } else {
+        showMaster = true;
+      }
+    } else {
+      var typeObj = OC_TYPES.find(function (t) { return t.id === state.ocType; }) || OC_TYPES[0];
+      if (typeObj.panel === 'servant') showServant = true;
+      else if (typeObj.panel === 'daily') showDaily = true;
+      else showMaster = true;
+    }
+
+    document.getElementById('magic-master-panel').style.display = showMaster ? 'block' : 'none';
+    document.getElementById('magic-servant-panel').style.display = showServant ? 'block' : 'none';
+    document.getElementById('magic-daily-panel').style.display = showDaily ? 'block' : 'none';
+
+    if (showMaster) {
+      document.getElementById('magic-master-title').textContent = isCanon
+        ? '🔮 魔术体系与武装魔改（留空即沿用原著）'
+        : '🔮 ' + state.ocType + ' · 魔术与武装配置';
+      document.getElementById('m-origin').value = state.mOrigin;
+      document.getElementById('m-element').value = state.mElement;
+      document.getElementById('m-join').value = state.mJoin;
+      document.getElementById('m-skill').value = state.mSkill;
+    }
+    if (showServant) {
+      document.getElementById('s-class').value = state.sClass;
+      document.getElementById('s-tier').value = state.sTier;
+      document.getElementById('s-truename').value = state.sTruename;
+      document.getElementById('s-contract').value = state.sContract;
+      document.getElementById('s-master').value = state.sMaster;
+      document.getElementById('s-skills').value = state.sSkills;
+      document.getElementById('s-wish').value = state.sWish;
+      renderServantStats();
+      renderNpList();
+    }
+    if (showDaily) {
+      document.getElementById('d-hobby').value = state.dHobby;
+      document.getElementById('d-item').value = state.dItem;
+    }
+  }
+
+  function renderServantStats() {
+    var grid = document.getElementById('servant-stats-grid');
+    grid.innerHTML = STAT_KEYS.map(function (st) {
+      var opts = STAT_RANKS.map(function (rk) {
+        var sel = state.sStats[st.key] === rk ? ' selected' : '';
+        return '<option value="' + escapeHtml(rk) + '"' + sel + '>' + escapeHtml(rk) + '</option>';
+      }).join('');
+      return '<div class="field" style="margin-bottom:6px;"><label>' + escapeHtml(st.label) + '</label>' +
+        '<select data-stat="' + escapeHtml(st.key) + '">' + opts + '</select></div>';
+    }).join('');
+  }
+
+  function renderNpList() {
+    var list = document.getElementById('np-list');
+    var ranks = ['-', 'EX', 'A++', 'A+', 'A', 'B+', 'B', 'C', 'D', 'E'];
+    var types = ['-', '对人宝具', '对军宝具', '对城宝具', '对界宝具', '结界宝具', '辅助/固有'];
+    list.innerHTML = state.sNps.map(function (np, idx) {
+      var rOpts = ranks.map(function (rk) {
+        return '<option value="' + escapeHtml(rk) + '"' + (np.rank === rk ? ' selected' : '') + '>' + escapeHtml(rk) + '</option>';
+      }).join('');
+      var tOpts = types.map(function (tp) {
+        return '<option value="' + escapeHtml(tp) + '"' + (np.type === tp ? ' selected' : '') + '>' + escapeHtml(tp) + '</option>';
+      }).join('');
+      var delBtn = state.sNps.length > 1
+        ? '<button type="button" class="btn btn-danger btn-sm" data-del-np="' + idx + '">移除</button>'
+        : '';
+      return '<div class="np-box">' +
+        '<div class="np-head"><span>宝具 #' + (idx + 1) + '</span>' + delBtn + '</div>' +
+        '<div class="form-grid-2">' +
+          '<div class="field"><label>宝具真名</label><input type="text" data-np-idx="' + idx + '" data-np-field="name" value="' + escapeHtml(np.name) + '" placeholder="如：誓约胜利之剑"></div>' +
+          '<div class="field"><label>范围 / 最大捕捉</label><input type="text" data-np-idx="' + idx + '" data-np-field="range" value="' + escapeHtml(np.range) + '" placeholder="如：1~99 / 自身"></div>' +
+        '</div>' +
+        '<div class="form-grid-2">' +
+          '<div class="field"><label>等级</label><select data-np-idx="' + idx + '" data-np-field="rank">' + rOpts + '</select></div>' +
+          '<div class="field"><label>种类</label><select data-np-idx="' + idx + '" data-np-field="type">' + tOpts + '</select></div>' +
+        '</div>' +
+        '<div class="field" style="margin-bottom:0;"><label>宝具效果简述</label><textarea data-np-idx="' + idx + '" data-np-field="desc" placeholder="真名解放效果或触发限制">' + escapeHtml(np.desc) + '</textarea></div>' +
+      '</div>';
+    }).join('');
+    document.getElementById('add-np-btn').style.display = state.sNps.length >= 3 ? 'none' : 'inline-flex';
+  }
+
+  function pickWeightedTier() {
+    var roll = Math.random() * 100;
+    if (roll < 20) return '神话';
+    if (roll < 45) return '传说';
+    if (roll < 75) return '稀有';
+    return '普通';
+  }
+
+  function drawTalents(resetPicks) {
+    if (resetPicks) state.pickedTalents = [];
+    var poolCopy = TALENT_POOL.slice();
+    var result = [];
+    var guard = 0;
+    while (result.length < 8 && poolCopy.length > 0 && guard < 120) {
+      guard++;
+      var tier = pickWeightedTier();
+      var candidates = poolCopy.filter(function (t) { return t.r === tier; });
+      if (candidates.length === 0) candidates = poolCopy;
+      var chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      result.push(chosen);
+      poolCopy = poolCopy.filter(function (t) { return t.name !== chosen.name; });
+    }
+    state.drawnTalents = result;
+    saveState();
+    renderTalents();
+  }
+
+  function renderTalents() {
+    document.getElementById('talent-status').textContent = '已选天赋：' + state.pickedTalents.length + ' / 3';
+    var listEl = document.getElementById('talent-list');
+    listEl.innerHTML = state.drawnTalents.map(function (t) {
+      var isPicked = state.pickedTalents.some(function (p) { return p.name === t.name; });
+      return '<div class="talent-card tier-' + escapeHtml(t.r) + (isPicked ? ' picked' : '') + '" data-talent="' + escapeHtml(t.name) + '">' +
+        '<div class="talent-top">' +
+          '<div class="talent-left">' +
+            '<span class="talent-check">✓</span>' +
+            '<span class="talent-name">' + escapeHtml(t.name) + '</span>' +
+            '<span class="r-badge r-' + escapeHtml(t.r) + '">' + escapeHtml(t.r) + '</span>' +
+          '</div>' +
+          '<span class="talent-origin">出处：' + escapeHtml(t.origin) + '</span>' +
+        '</div>' +
+        '<div class="talent-desc">' + escapeHtml(t.desc) + '</div>' +
+      '</div>';
+    }).join('');
+
+    document.getElementById('custom-talent-count').textContent = '已添加 ' + state.customTalents.length + ' / 5';
+    var cList = document.getElementById('custom-talent-list');
+    cList.innerHTML = state.customTalents.map(function (ct, i) {
+      return '<div class="custom-talent-item">' +
+        '<div><b style="color:var(--gold-bright);">[自创] ' + escapeHtml(ct.name) + '</b>' +
+          (ct.desc ? ' <span style="color:var(--text-sub);">— ' + escapeHtml(ct.desc) + '</span>' : '') +
+        '</div>' +
+        '<button type="button" class="btn btn-danger btn-sm" data-del-ct="' + i + '">删除</button>' +
+      '</div>';
+    }).join('');
+  }
+
+  function buildArchiveText() {
+    var era = getEra();
+    var lines = [];
+    lines.push('【冬木之夜·命运配置档案已确认，请以本档案选定的时间线与角色立即开启第一幕】');
+    lines.push('================================');
+    lines.push('【时间线篇章】' + era.name);
+    lines.push('【时间节点】' + era.time);
+    lines.push('【篇章背景】' + era.desc);
+
+    if (state.mode === 'canon') {
+      var roleName = state.canonId === '自定义其他原著人物'
+        ? (state.canonCustomName.trim() || '原著人物（待补充）')
+        : state.canonId;
+      var foundCanon = null;
+      CANON_GROUPS.forEach(function (g) {
+        g.roles.forEach(function (r) { if (r.id === state.canonId) foundCanon = r; });
+      });
+      var loc = state.canonLocation.trim() || (foundCanon && foundCanon.loc) || era.locDefault;
+      lines.push('【游玩模式】扮演原著角色（由玩家全面接管该角色，世界内严禁出现分身）');
+      lines.push('【扮演角色】' + roleName + (state.canonCustomName.trim() && state.canonId !== '自定义其他原著人物' ? '（' + state.canonCustomName.trim() + '）' : ''));
+      lines.push('【切入地点】' + loc);
+      lines.push('【情报基准】' + state.canonKnowledge);
+      if (state.canonGoal.trim()) lines.push('【当前处境/目标】' + state.canonGoal.trim());
+      if (state.canonExtraPower.trim()) lines.push('【额外武装/能力魔改】' + state.canonExtraPower.trim());
+    } else {
+      var ocLoc = state.ocLocationCustom.trim() || state.ocLocationPreset || era.locDefault;
+      lines.push('【游玩模式】创建原创角色（OC）');
+      lines.push('【身份类型】' + state.ocType);
+      lines.push('【基础信息】姓名：' + (state.ocName.trim() || '未定（请主持人自然命名）') +
+        ' | 性别：' + state.ocGender +
+        ' | 年龄：' + (state.ocAge.trim() || '适龄') +
+        (state.ocJob.trim() ? ' | 表面职业：' + state.ocJob.trim() : ''));
+      lines.push('【初始地点】' + ocLoc);
+      if (state.ocAppearance.trim()) lines.push('【外貌描述】' + state.ocAppearance.trim());
+      if (state.ocPersonality.trim()) lines.push('【性格与习惯】' + state.ocPersonality.trim());
+      if (state.ocStory.trim()) lines.push('【背景故事】' + state.ocStory.trim());
+      if (state.ocScene.trim()) lines.push('【当前处境/切入目标】' + state.ocScene.trim());
+    }
+
+    var isServantMode = (state.mode === 'canon' && isCanonServant(state.canonId)) ||
+      (state.mode === 'oc' && state.ocType === '原创从者（Servant）');
+    var isDailyMode = (state.mode === 'canon' && era.id === 'side_gohan' && !isCanonServant(state.canonId)) ||
+      (state.mode === 'oc' && state.ocType === '普通学生 / 市民');
+
+    if (isServantMode) {
+      var hasCustomServant = state.sClass !== '依角色原设/自动' || state.sTruename.trim() || state.sSkills.trim() ||
+        state.sWish.trim() || state.sNps.some(function (n) { return n.name.trim() || n.desc.trim(); }) ||
+        Object.keys(state.sStats).some(function (k) { return state.sStats[k] !== '自动'; });
+      if (state.mode === 'oc' || hasCustomServant) {
+        lines.push('【从者灵基面板】');
+        lines.push('  • 职阶与强度：' + state.sClass + ' | ' + state.sTier);
+        if (state.sTruename.trim()) lines.push('  • 英灵真名：' + state.sTruename.trim());
+        lines.push('  • 契约方式：' + state.sContract);
+        if (state.sMaster.trim()) {
+          lines.push('  • 绑定御主：' + state.sMaster.trim());
+        } else if (state.sContract.indexOf('顶替原著') >= 0) {
+          lines.push('  • 绑定御主：按职阶直接替换原著对应从者并继承其御主（如Saber→士郎、Archer→远坂凛、Lancer→巴泽特/言峰绮礼、Rider→间桐樱/慎二、Berserker→伊莉雅），原著该从者退场不重复出现');
+        }
+        lines.push('  • 六维属性：筋力[' + state.sStats.str + '] 耐久[' + state.sStats.end + '] 敏捷[' + state.sStats.agi +
+          '] 魔力[' + state.sStats.mana + '] 幸运[' + state.sStats.luck + '] 宝具[' + state.sStats.np + ']');
+        state.sNps.filter(function (n) { return n.name.trim() || n.desc.trim(); }).forEach(function (n, idx) {
+          lines.push('  • 宝具' + (idx + 1) + '《' + (n.name.trim() || '未命名') + '》[' + n.rank + ' / ' + n.type +
+            (n.range.trim() ? ' / 范围:' + n.range.trim() : '') + ']：' + (n.desc.trim() || '效果待战斗展现'));
+        });
+        if (state.sSkills.trim()) lines.push('  • 职阶与保有技能：' + state.sSkills.trim());
+        if (state.sWish.trim()) lines.push('  • 圣杯愿望：' + state.sWish.trim());
+      }
+    } else if (isDailyMode) {
+      if (state.dHobby.trim() || state.dItem.trim()) {
+        lines.push('【日常特长与随身】' + (state.dHobby.trim() ? '特长：' + state.dHobby.trim() + '；' : '') +
+          (state.dItem.trim() ? '携带：' + state.dItem.trim() : ''));
+      }
+    } else {
+      if (state.mode === 'oc' || state.mElement.trim() || state.mSkill.trim() || state.mOrigin !== '按原著或由主持人自然安排') {
+        lines.push('【魔术与参战设定】');
+        lines.push('  • 所属势力：' + state.mOrigin);
+        if (state.mElement.trim()) lines.push('  • 属性与魔术回路：' + state.mElement.trim());
+        lines.push('  • 参战方式：' + state.mJoin);
+        if (state.mSkill.trim()) lines.push('  • 擅长魔术与武装：' + state.mSkill.trim());
+      }
+    }
+
+    var talentsOut = state.pickedTalents.map(function (t) {
+      return '[' + t.r + '] ' + t.name + '（' + t.desc + '）';
+    });
+    state.customTalents.forEach(function (ct) {
+      talentsOut.push('[自创] ' + ct.name + (ct.desc ? '（' + ct.desc + '）' : ''));
+    });
+    if (talentsOut.length) {
+      lines.push('【携带命运天赋】');
+      talentsOut.forEach(function (t) { lines.push('  • ' + t); });
+    } else {
+      lines.push('【携带命运天赋】无额外天赋（纯粹原生态开局）');
+    }
+
+    lines.push('================================');
+    lines.push('（请严格按照上述选定时间线开启第1幕，绝不替玩家发言或剧透未知秘密，并在末尾输出6行【当前状态】栏。）');
+    return lines.join('\n');
+  }
+
+  function renderArchive() {
+    document.getElementById('archive-preview').textContent = buildArchiveText();
+  }
+
+  function copyArchive() {
+    var text = buildArchiveText();
+    var btn = document.getElementById('copy-archive-btn');
+    function done() {
+      btn.textContent = '✓ 已复制！回酒馆粘贴发送即可';
+      showToast('已复制到剪贴板！回到酒馆聊天框粘贴发送即可开局');
+      setTimeout(function () { btn.textContent = '📋 复制档案到剪贴板'; }, 2400);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+
+  function fallbackCopy(text, cb) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand('copy');
+      cb();
+    } catch (e) {
+      showToast('自动复制受限，请长按上方档案框全选复制');
+    }
+    document.body.removeChild(ta);
+  }
+
+  /* 事件委托 */
+  document.addEventListener('click', function (e) {
+    var acc = e.target.closest('[data-acc]');
+    if (acc) {
+      acc.closest('.accordion-panel').classList.toggle('collapsed');
+      return;
+    }
+    var navBtn = e.target.closest('#step-nav .step-btn');
+    if (navBtn) {
+      goToStep(Number(navBtn.getAttribute('data-step')));
+      return;
+    }
+    var gotoEl = e.target.closest('[data-goto]');
+    if (gotoEl) {
+      goToStep(Number(gotoEl.getAttribute('data-goto')));
+      return;
+    }
+    var eraItem = e.target.closest('[data-era]');
+    if (eraItem) {
+      state.eraId = eraItem.getAttribute('data-era');
+      state.ocLocationPreset = '';
+      saveState();
+      renderStep2();
+      showToast('已选定时间线：' + getEra().name);
+      return;
+    }
+    var modeBtn = e.target.closest('[data-mode]');
+    if (modeBtn) {
+      state.mode = modeBtn.getAttribute('data-mode');
+      saveState();
+      renderStep3();
+      return;
+    }
+    var canonCard = e.target.closest('[data-canon]');
+    if (canonCard) {
+      state.canonId = canonCard.getAttribute('data-canon');
+      state.canonLocation = '';
+      saveState();
+      renderStep3();
+      return;
+    }
+    var ocCard = e.target.closest('[data-octype]');
+    if (ocCard) {
+      state.ocType = ocCard.getAttribute('data-octype');
+      saveState();
+      renderStep3();
+      return;
+    }
+    var genderBtn = e.target.closest('#oc-gender-group .seg-btn');
+    if (genderBtn) {
+      state.ocGender = genderBtn.getAttribute('data-gender');
+      saveState();
+      renderStep3();
+      return;
+    }
+    var delNp = e.target.closest('[data-del-np]');
+    if (delNp) {
+      var idx = Number(delNp.getAttribute('data-del-np'));
+      if (state.sNps.length > 1) {
+        state.sNps.splice(idx, 1);
+        saveState();
+        renderNpList();
+      }
+      return;
+    }
+    var talentCard = e.target.closest('[data-talent]');
+    if (talentCard) {
+      var tName = talentCard.getAttribute('data-talent');
+      var existingIdx = state.pickedTalents.findIndex(function (p) { return p.name === tName; });
+      if (existingIdx >= 0) {
+        state.pickedTalents.splice(existingIdx, 1);
+      } else {
+        if (state.pickedTalents.length >= 3) {
+          showToast('抽取天赋最多选 3 个哦，先取消一个再选');
+          return;
+        }
+        var found = state.drawnTalents.find(function (t) { return t.name === tName; });
+        if (found) state.pickedTalents.push(found);
+      }
+      saveState();
+      renderTalents();
+      return;
+    }
+    var delCt = e.target.closest('[data-del-ct]');
+    if (delCt) {
+      state.customTalents.splice(Number(delCt.getAttribute('data-del-ct')), 1);
+      saveState();
+      renderTalents();
+      return;
+    }
+  });
+
+  document.getElementById('canon-search').addEventListener('input', function (e) {
+    state.canonSearch = e.target.value;
+    saveState();
+    renderCanonGroups();
+  });
+
+  document.getElementById('add-np-btn').addEventListener('click', function () {
+    if (state.sNps.length < 3) {
+      state.sNps.push({ name: '', rank: '-', type: '-', range: '', desc: '' });
+      saveState();
+      renderNpList();
+    }
+  });
+
+  document.getElementById('draw-talents-btn').addEventListener('click', function () {
+    drawTalents(true);
+    showToast('已重新洗牌并抽取 8 条 Fate 天赋');
+  });
+  document.getElementById('reroll-talents-btn').addEventListener('click', function () {
+    drawTalents(false);
+    showToast('已刷新天赋池（保留当前已选）');
+  });
+
+  document.getElementById('add-custom-talent-btn').addEventListener('click', function () {
+    var nameEl = document.getElementById('custom-talent-name');
+    var descEl = document.getElementById('custom-talent-desc');
+    var name = nameEl.value.trim();
+    if (!name) {
+      showToast('请先填写自创天赋的名称');
+      return;
+    }
+    if (state.customTalents.length >= 5) {
+      showToast('自创天赋最多添加 5 项哦');
+      return;
+    }
+    state.customTalents.push({ name: name, desc: descEl.value.trim() });
+    nameEl.value = '';
+    descEl.value = '';
+    saveState();
+    renderTalents();
+  });
+
+  document.getElementById('copy-archive-btn').addEventListener('click', copyArchive);
+  document.getElementById('reset-all-btn').addEventListener('click', function () {
+    if (confirm('确定要清空所有已填写的命运配置并回到第 1 步吗？')) {
+      state = createDefaultState();
+      saveState();
+      goToStep(1);
+      showToast('已重置全部配置');
+    }
+  });
+
+  var simpleBindings = [
+    ['canon-custom-name', 'canonCustomName'],
+    ['canon-location', 'canonLocation'],
+    ['canon-knowledge', 'canonKnowledge'],
+    ['canon-goal', 'canonGoal'],
+    ['canon-extra-power', 'canonExtraPower'],
+    ['oc-name', 'ocName'],
+    ['oc-age', 'ocAge'],
+    ['oc-job', 'ocJob'],
+    ['oc-location-preset', 'ocLocationPreset'],
+    ['oc-location-custom', 'ocLocationCustom'],
+    ['oc-appearance', 'ocAppearance'],
+    ['oc-personality', 'ocPersonality'],
+    ['oc-story', 'ocStory'],
+    ['oc-scene', 'ocScene'],
+    ['m-origin', 'mOrigin'],
+    ['m-element', 'mElement'],
+    ['m-join', 'mJoin'],
+    ['m-skill', 'mSkill'],
+    ['s-class', 'sClass'],
+    ['s-tier', 'sTier'],
+    ['s-truename', 'sTruename'],
+    ['s-contract', 'sContract'],
+    ['s-master', 'sMaster'],
+    ['s-skills', 'sSkills'],
+    ['s-wish', 'sWish'],
+    ['d-hobby', 'dHobby'],
+    ['d-item', 'dItem']
+  ];
+  simpleBindings.forEach(function (pair) {
+    var el = document.getElementById(pair[0]);
+    if (!el) return;
+    var evt = el.tagName === 'SELECT' ? 'change' : 'input';
+    el.addEventListener(evt, function () {
+      state[pair[1]] = el.value;
+      saveState();
+    });
+  });
+
+  document.getElementById('servant-stats-grid').addEventListener('change', function (e) {
+    var k = e.target.getAttribute('data-stat');
+    if (k) {
+      state.sStats[k] = e.target.value;
+      saveState();
+    }
+  });
+
+  document.getElementById('np-list').addEventListener('input', npChangeHandler);
+  document.getElementById('np-list').addEventListener('change', npChangeHandler);
+  function npChangeHandler(e) {
+    var idx = e.target.getAttribute('data-np-idx');
+    var field = e.target.getAttribute('data-np-field');
+    if (idx !== null && field) {
+      state.sNps[Number(idx)][field] = e.target.value;
+      saveState();
+    }
+  }
+
+  renderStep2();
+  goToStep(state.step || 1);
+})();
+</script>
+</body>
+</html>
